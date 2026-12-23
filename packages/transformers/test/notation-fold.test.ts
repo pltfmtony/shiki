@@ -13,8 +13,7 @@ import {
 } from '../src'
 
 type FoldTreeNode
-  = | { type: 'newline' }
-    | { type: 'line', classes: string[], text: string }
+  = | { type: 'line', classes: string[], text: string }
     | {
       type: 'details'
       classes: string[]
@@ -42,9 +41,7 @@ function getClasses(node: Element): string[] {
 }
 
 function toFoldTree(children: ElementContent[]): FoldTreeNode[] {
-  return children.map((child): FoldTreeNode => {
-    if (child.type === 'text' && child.value === '\n')
-      return { type: 'newline' }
+  return children.filter(child => child.type !== 'text' || child.value !== '\n').map((child): FoldTreeNode => {
     if (child.type === 'element' && child.tagName === 'details') {
       const [summary, ...rest] = child.children
       if (summary?.type !== 'element' || summary.tagName !== 'summary')
@@ -54,7 +51,7 @@ function toFoldTree(children: ElementContent[]): FoldTreeNode[] {
         classes: getClasses(child),
         open: Boolean(child.properties?.open),
         summaryClasses: getClasses(summary),
-        label: summary.children.map(extractText).join(''),
+        label: String((summary.children[0] as Element | undefined)?.properties['data-label'] ?? ''),
         children: toFoldTree(rest),
       }
     }
@@ -76,6 +73,16 @@ function getCodeInfo(root: Root): {
 } {
   const pre = root.children[0] as Element
   const code = pre.children[0] as Element
+  // Whatever gets folded, the text must still be the lines of code & nothing else
+  const lines: string[] = []
+  const collect = (node: ElementContent): void => {
+    if (node.type === 'element' && getClasses(node).includes('line'))
+      lines.push(extractText(node))
+    else if (node.type === 'element')
+      node.children.forEach(collect)
+  }
+  code.children.forEach(collect)
+  expect(extractText(code)).toBe(lines.join('\n'))
   return {
     preClasses: getClasses(pre),
     codeClasses: getClasses(code),
@@ -122,7 +129,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: 'const b = 2',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -144,7 +150,7 @@ describe('transformerNotationFold', () => {
         transformerNotationFold(),
       ],
     })
-    expect(html).toContain('<details class="fold" open><summary class="fold-summary">Imports</summary>')
+    expect(html).toContain('<details class="fold" open><summary class="fold-summary"><span data-label="Imports"></span></summary>')
     expect(html).not.toContain('[!code fold')
   })
 
@@ -222,7 +228,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: 'const a = 1',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -280,7 +285,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: 'const a = 1',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -322,7 +326,6 @@ describe('transformerNotationFold', () => {
         classes: ['line'],
         text: 'const b = 2',
       },
-      { type: 'newline' },
       {
         type: 'line',
         classes: ['line'],
@@ -364,7 +367,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: 'const a = 1',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -550,7 +552,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: 'function setup() { ',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -758,7 +759,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: 'def add(a, b):',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -785,7 +785,6 @@ describe('transformerNotationFold', () => {
         classes: ['line'],
         text: '# region not a fold',
       },
-      { type: 'newline' },
       {
         type: 'line',
         classes: ['line'],
@@ -926,7 +925,7 @@ describe('transformerNotationFold', () => {
 
     expect(html).toContain('pre-folded')
     expect(html).toContain('<code class="code-folded">')
-    expect(html).toContain('<details class="my-fold"><summary class="my-summary">Section</summary>')
+    expect(html).toContain('<details class="my-fold"><summary class="my-summary"><span data-label="Section"></span></summary>')
     expect(html).not.toContain(' open>')
   })
 
@@ -959,13 +958,11 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: '',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
             text: 'const a = 1',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -1002,7 +999,6 @@ describe('transformerNotationFold', () => {
         classes: ['line'],
         text: 'const a = 1',
       },
-      { type: 'newline' },
       {
         type: 'line',
         classes: ['line'],
@@ -1062,7 +1058,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: 'const b = 2',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -1212,11 +1207,11 @@ describe('transformerNotationFold', () => {
     expect(foldFirst).toContain('has-fold')
     expect(foldFirst).toContain('has-highlighted')
     expect(foldFirst).toContain('has-diff')
-    expect(foldFirst).toContain('<details class="fold" open><summary class="fold-summary">Body</summary>')
+    expect(foldFirst).toContain('<details class="fold" open><summary class="fold-summary"><span data-label="Body"></span></summary>')
     expect(foldFirst).toContain('line highlighted diff add')
     expect(foldFirst).toContain('<span class="space"> </span>')
     // No space spans injected inside <summary>
-    expect(foldFirst).not.toContain('<summary class="fold-summary"><span')
+    expect(foldFirst).not.toContain('<summary class="fold-summary"><span class="space"')
     // No raw newline between lines when transformerRemoveLineBreak is active
     expect(foldFirst).not.toContain('</span>\n<span')
 
@@ -1256,7 +1251,6 @@ describe('transformerNotationFold', () => {
             classes: ['line', 'highlighted'],
             text: 'const a = 1',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -1279,7 +1273,7 @@ describe('transformerNotationFold', () => {
         transformerRenderWhitespace(),
       ],
     })
-    expect(wsLabelHtml).toContain('<summary class="fold-summary">My Label</summary>')
+    expect(wsLabelHtml).toContain('<summary class="fold-summary"><span data-label="My Label"></span></summary>')
     expect(wsLabelHtml).toContain('<span class="space"> </span>')
 
     // Indent guides (notation transformer before render-indent-guides)
@@ -1298,7 +1292,7 @@ describe('transformerNotationFold', () => {
       ],
     })
     expect(guidesHtml).toContain('class="indent"')
-    expect(guidesHtml).toContain('<details class="fold" open><summary class="fold-summary">Inner</summary>')
+    expect(guidesHtml).toContain('<details class="fold" open><summary class="fold-summary"><span data-label="Inner"></span></summary>')
     expect(guidesHtml).not.toContain('fold:start')
 
     // Line numbers with inline fold markers
@@ -1315,7 +1309,7 @@ describe('transformerNotationFold', () => {
       ],
     })
     expect(lineNumHtml).toContain('class="line-number"')
-    expect(lineNumHtml).toContain('<details class="fold" open><summary class="fold-summary">fn</summary>')
+    expect(lineNumHtml).toContain('<details class="fold" open><summary class="fold-summary"><span data-label="fn"></span></summary>')
 
     // Escaped notation with transformerRemoveNotationEscape
     const escapedHtml = await codeToHtml([
@@ -1384,7 +1378,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: '  hello ',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -1429,7 +1422,6 @@ describe('transformerNotationFold', () => {
             classes: ['line', 'highlighted'],
             text: 'const a = 1',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],
@@ -1464,7 +1456,6 @@ describe('transformerNotationFold', () => {
             classes: ['line'],
             text: 'x = 1',
           },
-          { type: 'newline' },
           {
             type: 'line',
             classes: ['line'],

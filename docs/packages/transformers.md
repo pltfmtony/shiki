@@ -425,7 +425,7 @@ function add(a: number, b: number) {
 // #endregion
 ```
 
-- Outputs: `<details class="fold" open><summary class="fold-summary">Label</summary>...</details>`
+- Outputs: `<details class="fold" open><summary class="fold-summary"><span data-label="Label"></span></summary>...</details>`
 - The outer `<pre>` tag is modified: `<pre class="has-fold">`
 - Only applies in `'classic'` structure (`structure: 'inline'` is left untouched)
 
@@ -439,6 +439,8 @@ Options:
 - `classActiveCode`: class added to `<code>` when folds are present.
 - `matchAlgorithm`: `'v1' | 'v3'`. Default `'v3'`.
 - `removeEmptyLines`: whether standalone notation comment lines are removed. Default `true`.
+
+Labels are kept out of the code's text, so that copy buttons don't include them. If you write your own styles then you need to draw them, e.g. `.fold-summary > [data-label]::before { content: attr(data-label) }`.
 
 An optional VS Code / Monaco-inspired stylesheet is included and can be imported directly:
 
@@ -455,10 +457,10 @@ It exposes CSS custom properties for theming: `--shiki-fold-gutter`, `--shiki-fo
 <pre class="shiki has-fold">
   <code>
     <details class="fold" open>
-      <summary class="fold-summary">Variables</summary>
+      <summary class="fold-summary"><span data-label="Variables"></span></summary>
       <span class="line"><span>const a = 1</span></span>
       <details class="fold" open>
-        <summary class="fold-summary">Nested</summary>
+        <summary class="fold-summary"><span data-label="Nested"></span></summary>
         <span class="line"><span>const b = 2</span></span>
       </details>
     </details>

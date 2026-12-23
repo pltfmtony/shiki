@@ -77,6 +77,10 @@ pre.shiki.has-fold details.fold:not([open]) > summary.fold-summary {
   background-color: var(--shiki-fold-bg);
 }
 
+pre.shiki.has-fold summary.fold-summary > [data-label]::before {
+  content: attr(data-label);
+}
+
 pre.shiki.has-fold summary.fold-summary:empty::after {
   content: '\200b';
 }
@@ -90,6 +94,22 @@ pre.shiki.has-fold details.fold:not([open]) > summary.fold-summary::after {
 
 pre.shiki.has-fold details.fold:not([open]) > summary.fold-summary:empty::after {
   margin-left: 0;
+}
+
+/* Browsers don't copy the hidden part of a closed <details>, so selecting across it would lose lines.
+   Keep them in an invisible 1px box instead (Chromium doesn't copy from empty boxes). */
+pre.shiki.has-fold details.fold:not([open])::details-content {
+  content-visibility: visible;
+  display: block;
+  width: 1px;
+  height: 1px;
+  margin-top: -1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+pre.shiki.has-fold details.fold:not([open]) details.fold > summary.fold-summary {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

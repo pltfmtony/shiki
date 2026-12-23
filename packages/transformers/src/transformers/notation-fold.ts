@@ -368,15 +368,6 @@ export function transformerNotationFold(
 
       let foldIdx = 0
 
-      function appendChild(children: ElementContent[], node: Element): void {
-        if (hasLineBreaks && node.tagName !== 'details') {
-          const prev = children[children.length - 1]
-          if (prev?.type === 'element' && prev.tagName !== 'details')
-            children.push({ type: 'text', value: '\n' })
-        }
-        children.push(node)
-      }
-
       function buildRange(from: number, to: number): ElementContent[] {
         const children: ElementContent[] = []
         let cursor = from
@@ -395,9 +386,15 @@ export function transformerNotationFold(
               properties: classFoldSummary
                 ? { class: classFoldSummary }
                 : {},
+              // The label isn't part of the code, so keep it out of `textContent`
               children: fold.label
                 ? [
-                    { type: 'text', value: fold.label },
+                    {
+                      type: 'element',
+                      tagName: 'span',
+                      properties: { 'data-label': fold.label },
+                      children: [],
+                    },
                   ]
                 : [],
             }
@@ -418,11 +415,15 @@ export function transformerNotationFold(
               ],
             }
 
-            appendChild(children, details)
+            children.push(details)
             cursor = foldEnd + 1
           }
           else {
-            appendChild(children, survivingLines[cursor])
+            children.push(survivingLines[cursor])
+            // Every line break directly follows its line, so `textContent` is still the code. One which
+            // ends up at the end of a block (before or inside `<details>`) doesn't render a blank line
+            if (hasLineBreaks && cursor < survivingLines.length - 1)
+              children.push({ type: 'text', value: '\n' })
             cursor++
           }
         }
