@@ -383,9 +383,14 @@ export function transformerNotationFold(
             const summary: Element = {
               type: 'element',
               tagName: 'summary',
-              properties: classFoldSummary
-                ? { class: classFoldSummary }
-                : {},
+              properties: {
+                ...(classFoldSummary
+                  ? { class: classFoldSummary }
+                  : {}),
+                ...(fold.label
+                  ? { 'aria-label': fold.label }
+                  : {}),
+              },
               // The label isn't part of the code, so keep it out of `textContent`
               children: fold.label
                 ? [

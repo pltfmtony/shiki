@@ -150,7 +150,7 @@ describe('transformerNotationFold', () => {
         transformerNotationFold(),
       ],
     })
-    expect(html).toContain('<details class="fold" open><summary class="fold-summary"><span data-label="Imports"></span></summary>')
+    expect(html).toContain('<details class="fold" open><summary class="fold-summary" aria-label="Imports"><span data-label="Imports"></span></summary>')
     expect(html).not.toContain('[!code fold')
   })
 
@@ -925,7 +925,7 @@ describe('transformerNotationFold', () => {
 
     expect(html).toContain('pre-folded')
     expect(html).toContain('<code class="code-folded">')
-    expect(html).toContain('<details class="my-fold"><summary class="my-summary"><span data-label="Section"></span></summary>')
+    expect(html).toContain('<details class="my-fold"><summary class="my-summary" aria-label="Section"><span data-label="Section"></span></summary>')
     expect(html).not.toContain(' open>')
   })
 
@@ -1207,7 +1207,7 @@ describe('transformerNotationFold', () => {
     expect(foldFirst).toContain('has-fold')
     expect(foldFirst).toContain('has-highlighted')
     expect(foldFirst).toContain('has-diff')
-    expect(foldFirst).toContain('<details class="fold" open><summary class="fold-summary"><span data-label="Body"></span></summary>')
+    expect(foldFirst).toContain('<details class="fold" open><summary class="fold-summary" aria-label="Body"><span data-label="Body"></span></summary>')
     expect(foldFirst).toContain('line highlighted diff add')
     expect(foldFirst).toContain('<span class="space"> </span>')
     // No space spans injected inside <summary>
@@ -1273,7 +1273,7 @@ describe('transformerNotationFold', () => {
         transformerRenderWhitespace(),
       ],
     })
-    expect(wsLabelHtml).toContain('<summary class="fold-summary"><span data-label="My Label"></span></summary>')
+    expect(wsLabelHtml).toContain('<summary class="fold-summary" aria-label="My Label"><span data-label="My Label"></span></summary>')
     expect(wsLabelHtml).toContain('<span class="space"> </span>')
 
     // Indent guides (notation transformer before render-indent-guides)
@@ -1292,7 +1292,7 @@ describe('transformerNotationFold', () => {
       ],
     })
     expect(guidesHtml).toContain('class="indent"')
-    expect(guidesHtml).toContain('<details class="fold" open><summary class="fold-summary"><span data-label="Inner"></span></summary>')
+    expect(guidesHtml).toContain('<details class="fold" open><summary class="fold-summary" aria-label="Inner"><span data-label="Inner"></span></summary>')
     expect(guidesHtml).not.toContain('fold:start')
 
     // Line numbers with inline fold markers
@@ -1309,7 +1309,7 @@ describe('transformerNotationFold', () => {
       ],
     })
     expect(lineNumHtml).toContain('class="line-number"')
-    expect(lineNumHtml).toContain('<details class="fold" open><summary class="fold-summary"><span data-label="fn"></span></summary>')
+    expect(lineNumHtml).toContain('<details class="fold" open><summary class="fold-summary" aria-label="fn"><span data-label="fn"></span></summary>')
 
     // Escaped notation with transformerRemoveNotationEscape
     const escapedHtml = await codeToHtml([

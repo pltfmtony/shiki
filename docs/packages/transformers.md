@@ -425,7 +425,7 @@ function add(a: number, b: number) {
 // #endregion
 ```
 
-- Outputs: `<details class="fold" open><summary class="fold-summary"><span data-label="Label"></span></summary>...</details>`
+- Outputs: `<details class="fold" open><summary class="fold-summary" aria-label="Label"><span data-label="Label"></span></summary>...</details>`
 - The outer `<pre>` tag is modified: `<pre class="has-fold">`
 - Only applies in `'classic'` structure (`structure: 'inline'` is left untouched)
 
@@ -457,10 +457,10 @@ It exposes CSS custom properties for theming: `--shiki-fold-gutter`, `--shiki-fo
 <pre class="shiki has-fold">
   <code>
     <details class="fold" open>
-      <summary class="fold-summary"><span data-label="Variables"></span></summary>
+      <summary class="fold-summary" aria-label="Variables"><span data-label="Variables"></span></summary>
       <span class="line"><span>const a = 1</span></span>
       <details class="fold" open>
-        <summary class="fold-summary"><span data-label="Nested"></span></summary>
+        <summary class="fold-summary" aria-label="Nested"><span data-label="Nested"></span></summary>
         <span class="line"><span>const b = 2</span></span>
       </details>
     </details>
