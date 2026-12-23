@@ -1,0 +1,14 @@
+{
+  "name": "shiki-fold-copy-repro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite"
+  },
+  "dependencies": {
+    "@shikijs/transformers": "4.8.2",
+    "shiki": "4.8.2",
+    "vite": "^8.0.0"
+  }
+}
